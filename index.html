@@ -64,6 +64,7 @@ select,input{width:100%;min-height:46px;margin-top:6px;border:1px solid var(--bo
   <div class="pills">
     <span class="pill">⭐ Punkty: <strong id="score">0</strong></span>
     <span class="pill">Etap <strong id="stageNo">1</strong>/3</span>
+    <span class="pill">Wersja 2</span>
   </div>
 </header>
 
@@ -157,18 +158,29 @@ const baseCards = [
 {term:'BMI', type:'variable', why:'Tak! BMI ma konkretną wartość obliczaną na podstawie masy i wysokości ciała.'}
 ];
 
+function shuffleArray(arr){
+  const out = [...arr];
+  for (let k = out.length - 1; k > 0; k--) {
+    const r = Math.floor(Math.random() * (k + 1));
+    [out[k], out[r]] = [out[r], out[k]];
+  }
+  return out;
+}
+
 function shuffledCards(){
-  let shuffled;
-  let attempts = 0;
-  do {
-    shuffled = [...baseCards];
-    for (let k = shuffled.length - 1; k > 0; k--) {
-      const r = Math.floor(Math.random() * (k + 1));
-      [shuffled[k], shuffled[r]] = [shuffled[r], shuffled[k]];
-    }
-    attempts++;
-  } while (attempts < 20 && shuffled.every((card, idx) => idx === 0 || card.type !== shuffled[idx - 1].type));
-  return shuffled;
+  const factors = shuffleArray(baseCards.filter(card => card.type === 'factor'));
+  const variables = shuffleArray(baseCards.filter(card => card.type === 'variable'));
+
+  const patterns = [
+    ['factor','factor','variable','variable','factor','variable','factor','variable','variable','factor'],
+    ['variable','factor','factor','variable','variable','factor','variable','factor','factor','variable'],
+    ['factor','variable','variable','factor','factor','variable','factor','factor','variable','variable'],
+    ['variable','variable','factor','variable','factor','factor','variable','factor','variable','factor']
+  ];
+  const pattern = patterns[Math.floor(Math.random() * patterns.length)];
+
+  let fi = 0, vi = 0;
+  return pattern.map(type => type === 'factor' ? factors[fi++] : variables[vi++]);
 }
 
 let cards = shuffledCards();
