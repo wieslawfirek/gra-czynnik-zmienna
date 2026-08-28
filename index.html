@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gra: To jeszcze czynnik czy już zmienna?</title>
+<style>
+:root{
+  --bg:#f7f7fb; --card:#ffffff; --text:#1f2937; --muted:#667085;
+  --border:#d8dee9; --accent:#2563eb; --accent2:#eef4ff;
+  --good:#0f766e; --bad:#b42318;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:920px;margin:0 auto;padding:20px}
+header{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:clamp(1.45rem,3vw,2.2rem);margin:0 0 6px}
+h2{margin:0 0 8px;font-size:1.25rem}
+p{line-height:1.45}
+.small{font-size:.92rem;color:var(--muted)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:white;border:1px solid var(--border);border-radius:999px;padding:8px 12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px}
+.prompt{background:#f4f6f8;border:1px solid var(--border);border-radius:14px;padding:22px;text-align:center;margin:16px 0}
+.term{font-size:1.7rem;font-weight:700;margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button,select,input{font:inherit}
+button{min-height:48px;border-radius:13px;border:1px solid var(--border);background:white;padding:12px 16px;cursor:pointer}
+button:hover{background:#f8fafc}
+button:focus,input:focus,select:focus{outline:3px solid #bfd4ff;outline-offset:2px}
+button.primary{background:var(--accent);color:white;border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.choice{font-weight:700}
+.feedback{min-height:58px;border:1px dashed var(--border);border-radius:13px;padding:13px;margin-top:14px}
+.actions{display:flex;justify-content:flex-end;margin-top:14px}
+.hidden{display:none}
+.option-list{display:grid;gap:10px}
+.option-list button{text-align:left}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{font-weight:700}
+select,input{width:100%;min-height:46px;margin-top:6px;border:1px solid var(--border);border-radius:12px;background:white;padding:10px 12px;font-size:16px}
+.checks{display:grid;gap:12px;margin-top:12px}
+.checks label{font-weight:400;display:flex;gap:10px;align-items:flex-start}
+.checks input{width:auto;min-height:auto;margin-top:3px}
+.remember{margin-top:18px;background:#f8fafc;border:1px solid var(--border);border-radius:14px;padding:15px}
+.remgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.footer-actions{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.good{color:var(--good)} .bad{color:var(--bad)}
+@media(max-width:650px){
+  main{padding:12px}
+  .grid2,.formgrid,.remgrid{grid-template-columns:1fr}
+  .card{padding:15px}
+  .term{font-size:1.4rem}
+}
+</style>
+</head>
+<body>
+<main id="game">
+<header>
+  <div>
+    <h1>🔎 Misja badacza: od pomysłu do danych</h1>
+    <p class="small">Sprawdź, czy potrafisz odróżnić ogólny czynnik od zmiennej, którą można zmierzyć lub zapisać.</p>
+  </div>
+  <div class="pills">
+    <span class="pill">⭐ Punkty: <strong id="score">0</strong></span>
+    <span class="pill">Etap <strong id="stageNo">1</strong>/3</span>
+  </div>
+</header>
+
+<section id="stage1" class="card">
+  <h2>Etap 1. Czy możemy to wpisać do tabeli?</h2>
+  <p class="small">Jeżeli określenie jest jeszcze bardzo ogólne, wybierz <strong>CZYNNIK</strong>. Jeżeli mówi dokładnie, co mierzymy lub zapisujemy, wybierz <strong>ZMIENNA</strong>.</p>
+  <div class="prompt">
+    <div class="small">Karta <span id="cardIndex">1</span> z <span id="cardTotal">10</span></div>
+    <div id="term" class="term"></div>
+    <p class="small">Czy wiemy już dokładnie, co zapisać w tabeli?</p>
+  </div>
+  <div class="grid2">
+    <button id="factorBtn" class="choice">💭 CZYNNIK<br><span class="small">ogólny pomysł</span></button>
+    <button id="variableBtn" class="choice">📏 ZMIENNA<br><span class="small">można ją zmierzyć lub zapisać</span></button>
+  </div>
+  <div id="feedback1" class="feedback" aria-live="polite">Wybierz odpowiedź.</div>
+  <div class="actions"><button id="next1" class="primary" disabled>Następna karta →</button></div>
+</section>
+
+<section id="stage2" class="card hidden">
+  <h2>Etap 2. Zamień czynnik w zmienną</h2>
+  <p class="small">Dostajesz ogólny czynnik. Wybierz taką wersję, którą naprawdę można zebrać jako dane.</p>
+  <div class="prompt" style="text-align:left">
+    <div class="small">Ogólny czynnik</div>
+    <div id="factorPrompt" class="term"></div>
+    <p>Która odpowiedź jest najlepszą <strong>zmienną</strong>?</p>
+  </div>
+  <div id="options2" class="option-list"></div>
+  <div id="feedback2" class="feedback" aria-live="polite">Wybierz jedną odpowiedź.</div>
+  <div class="actions"><button id="next2" class="primary" disabled>Dalej →</button></div>
+</section>
+
+<section id="stage3" class="card hidden">
+  <h2>Etap 3. Teraz Ty jesteś badaczem!</h2>
+  <p class="small">Wybierz ogólny pomysł i zapisz, jak można go zamienić w konkretną zmienną.</p>
+
+  <div class="formgrid">
+    <label>1. Wybierz czynnik
+      <select id="ownFactor">
+        <option>sen</option>
+        <option>aktywność fizyczna</option>
+        <option>trening sportowy</option>
+        <option>korzystanie z ekranów</option>
+        <option>budowa ciała</option>
+        <option>inny własny pomysł</option>
+      </select>
+    </label>
+    <label>2. Zamień go w zmienną
+      <input id="ownVariable" type="text" placeholder="np. liczba godzin snu w ciągu nocy">
+    </label>
+  </div>
+
+  <div class="remember">
+    <strong>✅ Sprawdź swoją zmienną</strong>
+    <div class="checks">
+      <label><input type="checkbox" data-check> Czy wiadomo dokładnie, <strong>co</strong> mam zmierzyć lub zapisać?</label>
+      <label><input type="checkbox" data-check> Czy wynik może być <strong>inny u różnych uczniów</strong>?</label>
+      <label><input type="checkbox" data-check> Czy da się tę informację <strong>wpisać do tabeli z danymi</strong>?</label>
+    </div>
+    <p id="selfFeedback" class="small" aria-live="polite">Zaznacz trzy pola, jeżeli Twoja propozycja spełnia wszystkie warunki.</p>
+  </div>
+
+  <div class="remember">
+    <strong>🧠 Zapamiętaj</strong>
+    <div class="remgrid">
+      <div><strong>Czynnik</strong><br><span class="small">ogólny pomysł, np. sen</span></div>
+      <div><strong>Zmienna</strong><br><span class="small">konkretna informacja, np. liczba godzin snu</span></div>
+      <div><strong>Pytanie badawcze</strong><br><span class="small">łączy dwie konkretne zmienne, których związek chcemy sprawdzić</span></div>
+    </div>
+  </div>
+
+  <div class="footer-actions">
+    <button id="restart">↺ Zagraj jeszcze raz</button>
+    <div>Zdobyte punkty: <strong id="finalScore">0</strong> / 15 ⭐</div>
+  </div>
+</section>
+</main>
+
+<script>
+(() => {
+const cards = [
+{term:'Aktywność fizyczna', type:'factor', why:'To jeszcze szeroki obszar. Musimy ustalić, jak konkretnie go zmierzymy.'},
+{term:'Średnia dzienna liczba kroków', type:'variable', why:'Tak! Możemy policzyć kroki i wpisać ich średnią do tabeli.'},
+{term:'Sen', type:'factor', why:'„Sen” jest ogólnym pomysłem. Potrzebujemy konkretnej informacji o śnie.'},
+{term:'Liczba godzin snu w ciągu nocy', type:'variable', why:'Tak! Możemy zapisać konkretną liczbę godzin.'},
+{term:'Trening sportowy', type:'factor', why:'To ogólny czynnik. Trzeba określić, co dokładnie będziemy o treningu zapisywać.'},
+{term:'Liczba treningów w klubie w ciągu tygodnia', type:'variable', why:'Tak! To konkretna liczba, która może różnić się między uczniami.'},
+{term:'Korzystanie z ekranów', type:'factor', why:'To nadal szerokie określenie. Nie wiemy jeszcze, co dokładnie wpisać do tabeli.'},
+{term:'Średni czas przed ekranem dziennie', type:'variable', why:'Tak! Czas można zmierzyć, np. w minutach lub godzinach.'},
+{term:'Budowa ciała', type:'factor', why:'To ogólny obszar. Musimy wybrać konkretną cechę lub wskaźnik.'},
+{term:'BMI', type:'variable', why:'Tak! BMI ma konkretną wartość obliczaną na podstawie masy i wysokości ciała.'}
+];
+const transforms = [
+{factor:'Aktywność fizyczna', options:['Czy uczeń lubi się ruszać?','Średnia dzienna liczba kroków','Czy sport jest ważny?'], correct:1, explain:'Średnia dzienna liczba kroków daje konkretną wartość, którą można zapisać dla każdego ucznia.'},
+{factor:'Sen', options:['Liczba godzin snu w ciągu nocy','Czy sen jest zdrowy?','Zmęczenie'], correct:0, explain:'Liczba godzin snu jest konkretna i mierzalna.'},
+{factor:'Trening sportowy', options:['Sport','Czy trener jest miły?','Liczba treningów w tygodniu'], correct:2, explain:'Liczbę treningów możemy policzyć i porównać między uczniami.'},
+{factor:'Korzystanie z ekranów', options:['Średni czas przed ekranem dziennie','Telefon i komputer','Czy ekran szkodzi?'], correct:0, explain:'Czas przed ekranem można zapisać np. w minutach lub godzinach.'},
+{factor:'Budowa ciała', options:['Wygląd sylwetki','BMI','Czy ktoś jest wysoki?'], correct:1, explain:'BMI jest konkretną wartością liczbową obliczaną dla każdego ucznia.'}
+];
+
+let score=0,i=0,j=0,answered=false;
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+function setScore(v){score=v;$('#score').textContent=v;$('#finalScore').textContent=v;}
+function renderCard(){
+ answered=false;
+ $('#term').textContent=cards[i].term;
+ $('#cardIndex').textContent=i+1;
+ $('#cardTotal').textContent=cards.length;
+ $('#feedback1').textContent='Wybierz odpowiedź.';
+ $('#next1').disabled=true;
+ $('#next1').textContent=i===cards.length-1?'Przejdź do etapu 2 →':'Następna karta →';
+ $('#factorBtn').disabled=false; $('#variableBtn').disabled=false;
+}
+function answerCard(type){
+ if(answered)return;
+ answered=true;
+ const c=cards[i], ok=c.type===type;
+ if(ok)setScore(score+1);
+ $('#feedback1').innerHTML=(ok?'<strong class="good">✅ Dobrze!</strong> ':'<strong class="bad">❌ Jeszcze nie.</strong> ')+c.why;
+ $('#factorBtn').disabled=true;$('#variableBtn').disabled=true;$('#next1').disabled=false;
+}
+$('#factorBtn').addEventListener('click',()=>answerCard('factor'));
+$('#variableBtn').addEventListener('click',()=>answerCard('variable'));
+$('#next1').addEventListener('click',()=>{
+ if(i<cards.length-1){i++;renderCard();}
+ else{$('#stage1').classList.add('hidden');$('#stage2').classList.remove('hidden');$('#stageNo').textContent='2';renderTransform();}
+});
+
+function renderTransform(){
+ answered=false;
+ const q=transforms[j];
+ $('#factorPrompt').textContent=q.factor;
+ $('#feedback2').textContent='Wybierz jedną odpowiedź.';
+ $('#next2').disabled=true;
+ $('#next2').textContent=j===transforms.length-1?'Przejdź do etapu 3 →':'Następne zadanie →';
+ const box=$('#options2');box.innerHTML='';
+ q.options.forEach((opt,idx)=>{
+   const b=document.createElement('button');
+   b.type='button';
+   b.textContent=String.fromCharCode(65+idx)+'. '+opt;
+   b.addEventListener('click',()=>answerTransform(idx));
+   box.appendChild(b);
+ });
+}
+function answerTransform(idx){
+ if(answered)return;
+ answered=true;
+ const q=transforms[j],ok=idx===q.correct;
+ if(ok)setScore(score+1);
+ $('#feedback2').innerHTML=(ok?'<strong class="good">✅ Świetnie!</strong> ':'<strong class="bad">❌ Nie tym razem.</strong> ')+q.explain;
+ $$('#options2 button').forEach(b=>b.disabled=true);
+ $('#next2').disabled=false;
+}
+$('#next2').addEventListener('click',()=>{
+ if(j<transforms.length-1){j++;renderTransform();}
+ else{$('#stage2').classList.add('hidden');$('#stage3').classList.remove('hidden');$('#stageNo').textContent='3';$('#finalScore').textContent=score;}
+});
+
+$$('[data-check]').forEach(cb=>cb.addEventListener('change',()=>{
+ const checked=$$('[data-check]').filter(x=>x.checked).length;
+ $('#selfFeedback').innerHTML=checked===3?'<strong class="good">🎉 Brawo!</strong> Jeśli możesz odpowiedzieć „tak” na wszystkie trzy pytania, prawdopodobnie masz już dobrze określoną zmienną.':`Zaznaczone: <strong>${checked}/3</strong>. Sprawdź, czego jeszcze brakuje.`;
+}));
+
+$('#restart').addEventListener('click',()=>{
+ i=0;j=0;answered=false;setScore(0);$('#ownVariable').value='';
+ $$('[data-check]').forEach(x=>x.checked=false);
+ $('#selfFeedback').textContent='Zaznacz trzy pola, jeżeli Twoja propozycja spełnia wszystkie warunki.';
+ $('#stage3').classList.add('hidden');$('#stage2').classList.add('hidden');$('#stage1').classList.remove('hidden');$('#stageNo').textContent='1';renderCard();
+});
+
+renderCard();
+})();
+</script>
+</body>
+</html>
