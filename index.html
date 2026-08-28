@@ -144,7 +144,7 @@ select,input{width:100%;min-height:46px;margin-top:6px;border:1px solid var(--bo
 
 <script>
 (() => {
-const cards = [
+const baseCards = [
 {term:'Aktywność fizyczna', type:'factor', why:'To jeszcze szeroki obszar. Musimy ustalić, jak konkretnie go zmierzymy.'},
 {term:'Średnia dzienna liczba kroków', type:'variable', why:'Tak! Możemy policzyć kroki i wpisać ich średnią do tabeli.'},
 {term:'Sen', type:'factor', why:'„Sen” jest ogólnym pomysłem. Potrzebujemy konkretnej informacji o śnie.'},
@@ -156,6 +156,23 @@ const cards = [
 {term:'Budowa ciała', type:'factor', why:'To ogólny obszar. Musimy wybrać konkretną cechę lub wskaźnik.'},
 {term:'BMI', type:'variable', why:'Tak! BMI ma konkretną wartość obliczaną na podstawie masy i wysokości ciała.'}
 ];
+
+function shuffledCards(){
+  let shuffled;
+  let attempts = 0;
+  do {
+    shuffled = [...baseCards];
+    for (let k = shuffled.length - 1; k > 0; k--) {
+      const r = Math.floor(Math.random() * (k + 1));
+      [shuffled[k], shuffled[r]] = [shuffled[r], shuffled[k]];
+    }
+    attempts++;
+  } while (attempts < 20 && shuffled.every((card, idx) => idx === 0 || card.type !== shuffled[idx - 1].type));
+  return shuffled;
+}
+
+let cards = shuffledCards();
+
 const transforms = [
 {factor:'Aktywność fizyczna', options:['Czy uczeń lubi się ruszać?','Średnia dzienna liczba kroków','Czy sport jest ważny?'], correct:1, explain:'Średnia dzienna liczba kroków daje konkretną wartość, którą można zapisać dla każdego ucznia.'},
 {factor:'Sen', options:['Liczba godzin snu w ciągu nocy','Czy sen jest zdrowy?','Zmęczenie'], correct:0, explain:'Liczba godzin snu jest konkretna i mierzalna.'},
@@ -230,7 +247,7 @@ $$('[data-check]').forEach(cb=>cb.addEventListener('change',()=>{
 }));
 
 $('#restart').addEventListener('click',()=>{
- i=0;j=0;answered=false;setScore(0);$('#ownVariable').value='';
+ i=0;j=0;answered=false;cards=shuffledCards();setScore(0);$('#ownVariable').value='';
  $$('[data-check]').forEach(x=>x.checked=false);
  $('#selfFeedback').textContent='Zaznacz trzy pola, jeżeli Twoja propozycja spełnia wszystkie warunki.';
  $('#stage3').classList.add('hidden');$('#stage2').classList.add('hidden');$('#stage1').classList.remove('hidden');$('#stageNo').textContent='1';renderCard();
