@@ -3,54 +3,317 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b3fd6">
 <title>Gra: To jeszcze czynnik czy już zmienna?</title>
 <style>
 :root{
-  --bg:#f7f7fb; --card:#ffffff; --text:#1f2937; --muted:#667085;
-  --border:#d8dee9; --accent:#2563eb; --accent2:#eef4ff;
-  --good:#0f766e; --bad:#b42318;
+  --bg:#f4f2fb;
+  --bg2:#eef8fb;
+  --card:rgba(255,255,255,.94);
+  --text:#202136;
+  --muted:#686a7d;
+  --border:#e3dff0;
+  --accent:#5b3fd6;
+  --accent-dark:#4330aa;
+  --accent-soft:#eeeaff;
+  --cyan:#0e8fa3;
+  --cyan-soft:#e5f8fb;
+  --gold:#f0ad2f;
+  --good:#12805c;
+  --good-bg:#eaf8f2;
+  --bad:#bd3b4a;
+  --bad-bg:#fff0f2;
+  --shadow:0 22px 60px rgba(63,48,125,.12);
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
-main{max-width:920px;margin:0 auto;padding:20px}
-header{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
-h1{font-size:clamp(1.45rem,3vw,2.2rem);margin:0 0 6px}
-h2{margin:0 0 8px;font-size:1.25rem}
-p{line-height:1.45}
-.small{font-size:.92rem;color:var(--muted)}
-.pills{display:flex;gap:8px;flex-wrap:wrap}
-.pill{background:white;border:1px solid var(--border);border-radius:999px;padding:8px 12px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px}
-.prompt{background:#f4f6f8;border:1px solid var(--border);border-radius:14px;padding:22px;text-align:center;margin:16px 0}
-.term{font-size:1.7rem;font-weight:700;margin-top:8px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(91,63,214,.14), transparent 25rem),
+    radial-gradient(circle at 92% 20%, rgba(14,143,163,.13), transparent 24rem),
+    linear-gradient(145deg,var(--bg),var(--bg2));
+  color:var(--text);
+}
+body::before,
+body::after{
+  content:"";
+  position:fixed;
+  z-index:-1;
+  border-radius:999px;
+  filter:blur(2px);
+  opacity:.55;
+}
+body::before{width:180px;height:180px;right:-55px;bottom:8%;background:rgba(240,173,47,.16)}
+body::after{width:120px;height:120px;left:-35px;top:42%;background:rgba(91,63,214,.12)}
+main{max-width:980px;margin:0 auto;padding:28px 20px 44px}
+header{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:22px;
+  align-items:start;
+  margin-bottom:18px;
+  padding:8px 4px 4px;
+}
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  margin-bottom:10px;
+  padding:6px 10px;
+  border-radius:999px;
+  background:rgba(255,255,255,.75);
+  border:1px solid rgba(91,63,214,.14);
+  color:var(--accent-dark);
+  font-size:.8rem;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+h1{
+  font-size:clamp(1.8rem,4vw,3rem);
+  line-height:1.06;
+  letter-spacing:-.035em;
+  margin:0 0 10px;
+  max-width:760px;
+}
+h2{margin:0 0 8px;font-size:clamp(1.28rem,2.5vw,1.6rem);letter-spacing:-.015em}
+p{line-height:1.55}
+.small{font-size:.94rem;color:var(--muted)}
+header .small{max-width:680px;margin:0;font-size:1rem}
+.pills{display:grid;gap:8px;min-width:150px}
+.pill{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  background:rgba(255,255,255,.84);
+  border:1px solid rgba(91,63,214,.14);
+  border-radius:14px;
+  padding:10px 14px;
+  box-shadow:0 8px 22px rgba(57,42,119,.06);
+  font-size:.9rem;
+  backdrop-filter:blur(8px);
+}
+.pill:first-child{background:linear-gradient(135deg,#fff7dc,#fff);border-color:#f3d68e}
+.card{
+  position:relative;
+  overflow:hidden;
+  background:var(--card);
+  border:1px solid rgba(255,255,255,.88);
+  border-radius:28px;
+  padding:28px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(12px);
+  animation:cardIn .35s ease both;
+}
+.card::before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto 0;
+  height:5px;
+  background:linear-gradient(90deg,var(--accent),#8b5cf6,var(--cyan));
+}
+.stage-kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  color:var(--accent-dark);
+  font-weight:800;
+  font-size:.83rem;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
+.prompt{
+  position:relative;
+  background:linear-gradient(145deg,#f7f4ff,#f0fbfd);
+  border:1px solid #ded8f6;
+  border-radius:22px;
+  padding:28px 24px;
+  text-align:center;
+  margin:20px 0 18px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+}
+.prompt::after{
+  content:"";
+  position:absolute;
+  width:74px;
+  height:74px;
+  border-radius:50%;
+  right:-22px;
+  top:-24px;
+  background:linear-gradient(135deg,rgba(91,63,214,.12),rgba(14,143,163,.08));
+}
+.prompt .small:first-child{
+  display:inline-block;
+  padding:5px 10px;
+  border-radius:999px;
+  background:#fff;
+  border:1px solid rgba(91,63,214,.12);
+}
+.term{
+  font-size:clamp(1.65rem,4vw,2.35rem);
+  line-height:1.15;
+  font-weight:850;
+  letter-spacing:-.025em;
+  margin:14px auto 8px;
+  max-width:750px;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 button,select,input{font:inherit}
-button{min-height:48px;border-radius:13px;border:1px solid var(--border);background:white;padding:12px 16px;cursor:pointer}
-button:hover{background:#f8fafc}
-button:focus,input:focus,select:focus{outline:3px solid #bfd4ff;outline-offset:2px}
-button.primary{background:var(--accent);color:white;border-color:var(--accent)}
-button:disabled{opacity:.45;cursor:not-allowed}
-.choice{font-weight:700}
-.feedback{min-height:58px;border:1px dashed var(--border);border-radius:13px;padding:13px;margin-top:14px}
-.actions{display:flex;justify-content:flex-end;margin-top:14px}
+button{
+  min-height:52px;
+  border-radius:16px;
+  border:1px solid var(--border);
+  background:#fff;
+  color:var(--text);
+  padding:13px 17px;
+  cursor:pointer;
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background .16s ease;
+  box-shadow:0 6px 16px rgba(44,40,83,.045);
+}
+button:hover:not(:disabled){
+  transform:translateY(-2px);
+  border-color:#c8bff2;
+  box-shadow:0 11px 24px rgba(63,48,125,.10);
+}
+button:active:not(:disabled){transform:translateY(0)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(91,63,214,.28);outline-offset:3px}
+button.primary{
+  min-width:160px;
+  border-color:transparent;
+  background:linear-gradient(135deg,var(--accent),#7455e8);
+  color:white;
+  font-weight:800;
+  box-shadow:0 10px 24px rgba(91,63,214,.22);
+}
+button.primary:hover:not(:disabled){border-color:transparent;box-shadow:0 14px 30px rgba(91,63,214,.28)}
+button:disabled{opacity:.46;cursor:not-allowed;box-shadow:none}
+.choice{
+  min-height:102px;
+  font-weight:850;
+  font-size:1.05rem;
+  border-width:2px;
+}
+.choice .small{display:block;margin-top:4px;font-weight:600}
+#factorBtn{background:linear-gradient(145deg,#fff9e7,#fff);border-color:#f3d79a}
+#variableBtn{background:linear-gradient(145deg,var(--cyan-soft),#fff);border-color:#acdfe7}
+.feedback{
+  min-height:64px;
+  display:flex;
+  align-items:center;
+  border:1px solid #e0dceb;
+  border-radius:16px;
+  padding:14px 16px;
+  margin-top:16px;
+  background:#fbfaff;
+  line-height:1.5;
+}
+.feedback:has(.good){background:var(--good-bg);border-color:#bce7d7}
+.feedback:has(.bad){background:var(--bad-bg);border-color:#f1c3ca}
+.actions{display:flex;justify-content:flex-end;margin-top:16px}
 .hidden{display:none}
-.option-list{display:grid;gap:10px}
-.option-list button{text-align:left}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-label{font-weight:700}
-select,input{width:100%;min-height:46px;margin-top:6px;border:1px solid var(--border);border-radius:12px;background:white;padding:10px 12px;font-size:16px}
-.checks{display:grid;gap:12px;margin-top:12px}
-.checks label{font-weight:400;display:flex;gap:10px;align-items:flex-start}
-.checks input{width:auto;min-height:auto;margin-top:3px}
-.remember{margin-top:18px;background:#f8fafc;border:1px solid var(--border);border-radius:14px;padding:15px}
-.remgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.footer-actions{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
-.good{color:var(--good)} .bad{color:var(--bad)}
-@media(max-width:650px){
-  main{padding:12px}
+.option-list{display:grid;gap:11px}
+.option-list button{
+  text-align:left;
+  min-height:58px;
+  font-weight:650;
+  padding-left:18px;
+}
+.option-list button:hover:not(:disabled){background:#f8f6ff}
+.formgrid{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;margin-top:20px}
+label{font-weight:750}
+select,input[type="text"]{
+  width:100%;
+  min-height:50px;
+  margin-top:7px;
+  border:1px solid #dcd7ea;
+  border-radius:14px;
+  background:white;
+  color:var(--text);
+  padding:11px 13px;
+  font-size:16px;
+  transition:border-color .16s ease,box-shadow .16s ease;
+}
+select:hover,input[type="text"]:hover{border-color:#c6bdec}
+.checks{display:grid;gap:11px;margin-top:14px}
+.checks label{
+  font-weight:520;
+  display:flex;
+  gap:11px;
+  align-items:flex-start;
+  padding:11px 12px;
+  border-radius:12px;
+  background:rgba(255,255,255,.72);
+}
+.checks input{
+  width:18px;
+  height:18px;
+  accent-color:var(--accent);
+  flex:0 0 auto;
+  margin-top:2px;
+}
+.remember{
+  margin-top:18px;
+  background:linear-gradient(145deg,#faf9ff,#f8fcfd);
+  border:1px solid #e2def0;
+  border-radius:18px;
+  padding:18px;
+}
+.remember>strong{font-size:1.03rem}
+.remgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:13px}
+.remgrid>div{
+  min-height:100px;
+  padding:14px;
+  border-radius:14px;
+  background:#fff;
+  border:1px solid #ebe7f5;
+}
+.remgrid>div:nth-child(1){border-top:3px solid var(--gold)}
+.remgrid>div:nth-child(2){border-top:3px solid var(--cyan)}
+.remgrid>div:nth-child(3){border-top:3px solid var(--accent)}
+.footer-actions{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-top:20px;
+  padding-top:18px;
+  border-top:1px solid #ebe7f3;
+}
+.footer-actions>div{
+  padding:10px 14px;
+  border-radius:14px;
+  background:#fff7dc;
+  border:1px solid #f3d68e;
+  font-weight:700;
+}
+.good{color:var(--good)}
+.bad{color:var(--bad)}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media(max-width:760px){
+  main{padding:18px 12px 32px}
+  header{grid-template-columns:1fr;gap:14px}
+  .pills{grid-template-columns:repeat(3,1fr);min-width:0}
+  .pill{padding:9px 8px;font-size:.82rem}
+  .card{padding:21px 16px;border-radius:22px}
+  .prompt{padding:23px 16px}
   .grid2,.formgrid,.remgrid{grid-template-columns:1fr}
-  .card{padding:15px}
-  .term{font-size:1.4rem}
+  .choice{min-height:88px}
+  .actions .primary{width:100%}
+  .footer-actions{align-items:stretch}
+  .footer-actions button,.footer-actions>div{width:100%;text-align:center}
+}
+@media(max-width:420px){
+  .pills{grid-template-columns:1fr 1fr}
+  .pill:last-child{display:none}
+  h1{font-size:1.75rem}
+  .term{font-size:1.55rem}
 }
 </style>
 </head>
@@ -58,18 +321,20 @@ select,input{width:100%;min-height:46px;margin-top:6px;border:1px solid var(--bo
 <main id="game">
 <header>
   <div>
+    <div class="eyebrow">🧪 Mini laboratorium badacza</div>
     <h1>🔎 Misja badacza: od pomysłu do danych</h1>
     <p class="small">Sprawdź, czy potrafisz odróżnić ogólny czynnik od zmiennej, którą można zmierzyć lub zapisać.</p>
   </div>
   <div class="pills">
     <span class="pill">⭐ Punkty: <strong id="score">0</strong></span>
     <span class="pill">Etap <strong id="stageNo">1</strong>/3</span>
-    <span class="pill">Wersja 2</span>
+    <span class="pill">Wersja 3</span>
   </div>
 </header>
 
 <section id="stage1" class="card">
-  <h2>Etap 1. Czy możemy to wpisać do tabeli?</h2>
+  <div class="stage-kicker">Etap 1 z 3</div>
+  <h2>Czy możemy to wpisać do tabeli?</h2>
   <p class="small">Jeżeli określenie jest jeszcze bardzo ogólne, wybierz <strong>CZYNNIK</strong>. Jeżeli mówi dokładnie, co mierzymy lub zapisujemy, wybierz <strong>ZMIENNA</strong>.</p>
   <div class="prompt">
     <div class="small">Karta <span id="cardIndex">1</span> z <span id="cardTotal">10</span></div>
@@ -85,7 +350,8 @@ select,input{width:100%;min-height:46px;margin-top:6px;border:1px solid var(--bo
 </section>
 
 <section id="stage2" class="card hidden">
-  <h2>Etap 2. Zamień czynnik w zmienną</h2>
+  <div class="stage-kicker">Etap 2 z 3</div>
+  <h2>Zamień czynnik w zmienną</h2>
   <p class="small">Dostajesz ogólny czynnik. Wybierz taką wersję, którą naprawdę można zebrać jako dane.</p>
   <div class="prompt" style="text-align:left">
     <div class="small">Ogólny czynnik</div>
@@ -98,7 +364,8 @@ select,input{width:100%;min-height:46px;margin-top:6px;border:1px solid var(--bo
 </section>
 
 <section id="stage3" class="card hidden">
-  <h2>Etap 3. Teraz Ty jesteś badaczem!</h2>
+  <div class="stage-kicker">Etap 3 z 3</div>
+  <h2>Teraz Ty jesteś badaczem!</h2>
   <p class="small">Wybierz ogólny pomysł i zapisz, jak można go zamienić w konkretną zmienną.</p>
 
   <div class="formgrid">
